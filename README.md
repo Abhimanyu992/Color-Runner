@@ -2,12 +2,6 @@
 Color Runner is a Web-Game that revolves around the concepts of color theory, it is set in a 2D world inspired from games like Jetpack Joyride and Subway Surfers, built with vanilla JavaScript and HTML5 Canvas (no libraries, no build step).
 You are a runner escaping a guard. Collect the colours of your chosen wheel, avoid their opposites, and keep running.
 
-## Play it
-
-**Live game:** https://github.com/Abhimanyu992/Color-Runner
-
-Or run it locally: download this repository and open `index.html` in any modern browser. Nothing to install.
-
 ## Required links (Color Theory Game Programming Assignment)
 
 - **AI chat history (PDF, selectable text):** [PDF analysis for game design - Claude.pdf](https://github.com/user-attachments/files/35580945/PDF.analysis.for.game.design.-.Claude.pdf)
