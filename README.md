@@ -10,7 +10,7 @@ Or run it locally: download this repository and open `index.html` in any modern 
 
 ## Required links (Color Theory Game Programming Assignment)
 
-- **AI chat history (PDF, selectable text):** (<PDF analysis for game design - Claude.pdf>)
+- **AI chat history (PDF, selectable text):** [PDF analysis for game design - Claude.pdf](https://github.com/user-attachments/files/35580945/PDF.analysis.for.game.design.-.Claude.pdf)
 
 ## How to play
 
