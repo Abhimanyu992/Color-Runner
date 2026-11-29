@@ -1,0 +1,5 @@
+/* Phase 1: neutral placeholder styling. Real typography and palette come in Phase 6. */
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; }
+/* The canvas keeps its 1280x720 logical size; CSS only scales it to fit the window. */
+canvas { width: 100vw; max-width: calc(100vh * 16 / 9); height: auto; aspect-ratio: 16 / 9; background: #1b1b24; }

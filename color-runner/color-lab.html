@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Lab</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1b1b24; color: #eee; font: 16px/1.4 sans-serif; display: flex; gap: 32px; flex-wrap: wrap; }
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 260px; }
+  label { display: flex; flex-direction: column; gap: 4px; }
+  select, input, button { font: inherit; padding: 6px; }
+  #row { display: flex; gap: 20px; margin-top: 8px; }
+  .coin { width: 64px; height: 64px; border-radius: 50%; }
+  .coinwrap { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
+  pre { margin: 0; font-size: 13px; color: #aab; }
+</style>
+</head>
+<body>
+  <canvas id="wheel" width="380" height="380"></canvas>
+  <div class="panel">
+    <label>Wheel
+      <select id="wheelSel"><option value="ryb">RYB (artist wheel)</option><option value="rgb">RGB / HSL (screen wheel)</option></select>
+    </label>
+    <label>Rule <select id="ruleSel"></select></label>
+    <label>Base hue (HSL): <b id="baseVal"></b>
+      <input id="base" type="range" min="0" max="359" value="0">
+    </label>
+    <button id="newRow">New row</button>
+    <div id="row"></div>
+    <pre id="info"></pre>
+  </div>
+<script src="colors.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ctx = $('wheel').getContext('2d'), cx = 190, cy = 190, R = 170, r0 = 110;
+  for (const k of Object.keys(Colors.RULES)) $('ruleSel').add(new Option(Colors.RULES[k].label, k));
+  let row = null;
+
+  function pos(deg, rad) {                         // wheel position (0 = top, clockwise) -> canvas x,y
+    const a = (deg - 90) * Math.PI / 180;
+    return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad];
+  }
+
+  function draw() {
+    const wheel = $('wheelSel').value, rule = $('ruleSel').value, base = +$('base').value;
+    Colors.setWheel(wheel);
+    $('baseVal').textContent = base + '\u00B0';
+    ctx.clearRect(0, 0, 380, 380);
+    for (let p = 0; p < 360; p++) {                // draw the wheel one degree at a time
+      ctx.beginPath(); ctx.arc(cx, cy, R, (p - 90.6) * Math.PI / 180, (p - 89.4) * Math.PI / 180);
+      ctx.arc(cx, cy, r0, (p - 89.4) * Math.PI / 180, (p - 90.6) * Math.PI / 180, true); ctx.closePath();
+      ctx.fillStyle = Colors.toCss(Colors.fromWheel(p)); ctx.fill();
+    }
+    const mark = (hue, fill) => {                  // marker sits where that hue lives on the chosen wheel
+      const [x, y] = pos(Colors.toWheel(hue), (R + r0) / 2);
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fillStyle = fill ? '#fff' : 'rgba(0,0,0,0)';
+      ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+    };
+    mark(base, true);                              // filled = base
+    const targets = Colors.targetHues(rule, base);
+    targets.forEach((t) => mark(t, false));        // ring = valid answer
+    ctx.fillStyle = Colors.toCss(base); ctx.beginPath(); ctx.arc(cx, cy, 70, 0, 7); ctx.fill();
+    $('info').textContent = 'Valid answers (HSL hue): ' + targets.map((t) => t.toFixed(0) + '\u00B0').join(', ') +
+      '\n' + (row ? 'Row: correct ' + row.correct.toFixed(0) + '\u00B0, decoys ' + row.decoys.map((d) => d.toFixed(0) + '\u00B0').join(', ') : '');
+    $('row').innerHTML = '';
+    if (row) {
+      const coins = [[row.correct, 'correct'], ...row.decoys.map((d) => [d, 'decoy'])].sort(() => Math.random() - 0.5);
+      for (const [h, label] of coins) {
+        const w = document.createElement('div'); w.className = 'coinwrap';
+        w.innerHTML = `<div class="coin" style="background:${Colors.toCss(h)}"></div><span>${label}</span>`;
+        $('row').appendChild(w);
+      }
+    }
+  }
+
+  function newRow() { row = Colors.generateRow($('ruleSel').value, +$('base').value); draw(); }
+  ['wheelSel', 'ruleSel', 'base'].forEach((id) => $(id).addEventListener('input', newRow));
+  $('newRow').addEventListener('click', newRow);
+  newRow();
+</script>
+</body>
+</html>
